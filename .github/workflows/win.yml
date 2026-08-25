@@ -24,8 +24,15 @@ jobs:
         Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name "UserAuthentication" -Value 1
         Write-Host "RDP Enabled Successfully!"
 
-    - name: Connect to Ngrok Tunnel
-      run: Start-Process C:\ngrok\ngrok.exe -ArgumentList "tcp 3389"
+    - name: Start Ngrok Tunnel and Show IP
+      run: |
+        Start-Process C:\ngrok\ngrok.exe -ArgumentList "tcp 3389"
+        Start-Sleep -Seconds 5
+        $t = Invoke-RestMethod -Uri "http://localhost:4040/api/tunnels"
+        Write-Host "=========================================="
+        Write-Host "Your RDP Connection Address:" -ForegroundColor Green
+        Write-Host "$($t.tunnels[0].public_url)" -ForegroundColor Yellow
+        Write-Host "=========================================="
 
     - name: Keep Server Alive
       run: |
