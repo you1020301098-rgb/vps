@@ -1,0 +1,37 @@
+name: Windows VPS Free
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+    - name: Download Ngrok
+      run: |
+        Invoke-WebRequest -Uri "https://bin.equinox.io/c/4VmDzA7iaHb/ngrok-stable-windows-amd64.zip" -OutFile "ngrok.zip"
+        Expand-Archive -Path "ngrok.zip" -DestinationPath "C:\ngrok"
+
+    - name: Set Up Ngrok Authtoken
+      run: C:\ngrok\ngrok authtoken YOUR_NGROK_AUTHTOKEN
+
+    - name: Enable RDP (Remote Desktop)
+      run: |
+        Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
+        Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+        Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name "UserAuthentication" -Value 1
+        Write-Host "RDP Enabled Successfully!"
+
+    - name: Connect to Ngrok Tunnel
+      run: Start-Process C:\ngrok\ngrok.exe -ArgumentList "tcp 3389"
+
+    - name: Keep Server Alive
+      run: |
+        $i = 0
+        while ($true) {
+          Start-Sleep -Seconds 30
+          $i++
+          Write-Host "Server is running... keep-alive count: $i"
+        }
